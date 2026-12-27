@@ -1,16 +1,16 @@
 # UI-286-Operating-System
 
-This is a simple operating system for some of the oldest PCs with 286 and 8088 processors that have long since been dropped by modern operating systems. It is less of a system to replace your workstation and moreso a demonstration of what older computers can still do in the modern day with the right technical knowhow. While it is not intended to be a UNIX-like system, many commands will be more familiar to said systems such as the `ls` and `rm` commands for example, though the `creat` command has been modified to be `create` instead. 
+This is a simple operating system for some of the oldest PCs with 286 and 8088 processors that have long since been dropped by modern operating systems. However, it is less of a system to replace your workstation and moreso a demonstration of what older computers can still do in the modern day with the right technical knowhow. While it is not intended to be a UNIX-like system, many commands will be more familiar to said systems such as the `ls` and `rm` commands for example, though the `creat` command has been modified to be `create` instead. 
 
 ## Installation Steps
 
-Users that desire to build UI(286) from scratch must have the OpenWatcom V2 and NASM software installed on their PC and placed in their path. This can be done by navigating to OpenWatcom's GitHub repository at https://github.com/open-watcom/open-watcom-v2, going to Releases, finding the latest build, and then downloading & installing the respective binary package on the system (note: On Debian 13, the latest version creates a segmentation fault while installing, you may have to use a 2025 or earlier version). After verifying that OpenWatcom V2 has been installed, there are two scripts for building the UI(286) disk image: `make.bat` for Windows, and `make.sh` for Linux; ensure these are marked as executable, and then run the appropriate one for your OS. A required argument must be supplied one of the three values for `floppy` in the format `.\make.bat <floppy>` or `./make.sh <floppy>`; failure to do so will cause a failure in compilation:
+Users that desire to build UI(286) from scratch must have the OpenWatcom V2 and NASM software installed on their PC and placed in their path. This can be done by navigating to OpenWatcom's GitHub repository at https://github.com/open-watcom/open-watcom-v2, going to Releases, finding the latest build, and then downloading & installing the respective binary package on the system. After verifying that OpenWatcom V2 has been installed, there are two scripts for building the UI(286) disk image: `make.bat` for Windows, and `make.sh` for Linux; ensure these are marked as executable, and then run the appropriate one for your system. A required argument must be supplied one of the three values for `floppy` in the format `.\make.bat <floppy_type>` or `./make.sh <floppy_type>`; failure to do so will cause a failure in compilation:
 
 - `360` for a 5.25" 360 KB Floppy Disk (Limited Support)
 - `1200` for a 5.25" 1.2 MB Floppy Disk
 - `1440` for a 3.5" 1.44 MB Floppy Disk
 
-Note: For Linux users, if the `udisks2` package is installed, the image will be automatically generated and be fully ready for use with PC emulation software. However, Windows users must copy the files manually, which can be done with a program such as UltraISO. It is strictly necessary at this time for the `kernel.bin` file to be the first file added to UI(286), and then other files including documents and programs may be added as necessary. Only then can it be ready for use.
+Note: For Linux users, if the `udisks2` package is installed, the image will be automatically generated and be fully ready for use with PC emulation software. However, Windows users must copy the files manually, which can be done with a program such as UltraISO. It is strictly necessary at this time for the `kernel.bin` file to be the first file added to UI(286), and then other files including documents and programs may be added as necessary. Only then can it be ready for use. A final thing worth mentioning is that Debian and Ubuntu users uses `/media` instead of `/run/media`; you might have to modify `make.sh` to make it work properly.
 
 ## Commands Implemented
 
@@ -41,16 +41,18 @@ UI(286) has three example applications:
 - `DEMO.286` is a basic piece of software that demonstrates the sound and graphics capabilities of UI(286).
 
 ## The UI(286) Graphical User Interface
-This is still very much into development, but the UI(286) operating system is intended to have a Graphical User Interface rather than just a command line. As of now, `GUI.286` only displays a rainbow on the screen for 3 seconds before automatically exiting.
+This is still very much into development, but the UI(286) operating system has a very limited Graphical User Interface. There are two applications that are intended to demonstrate this:
+- `GUI.286` is a demonstration application to test the various features such as a clock, cursor, graphics, and text rendering.
+- `DESKTOP.286` is the intended GUI. It has a boot screen as well as a desktop interface that can interact with mouse clicks, however the mouse does not work on all systems and window rendering is incomplete. 
 
 ## Known Issues
 
 - TEXT.286 is still in development; scrolling and saving functionality do NOT work right now.
 - (5.25" 360 KB Floppy Disk only) Cannot load apps properly; algorithm for loading sectors is different than on 1.2 MB and 1.44 MB disks.
-- GUI.286 is also still early in development; it does not do much at the moment aside from demoing various GUI elements.
+- DESKTOP.286 is also still early in development; needs work on mouse support and window implementation.
 
 ## Official Website
-An official website now exists, albeit it still in development! You can check it out at this link: http://www.eddiescomputinglab.us/ui286
+An official website now exists, albeit it is constantly being updated with new features! You can check it out at http://www.eddiescomputinglab.us/ui286, and should serve as your primary resource for UI(286) content.
 
 ## Credits
 
@@ -79,8 +81,7 @@ I want to give a list of projects I saw online that inspired me to program older
 - osakaOS by pac-ac @ https://github.com/pac-ac/osakaOS
 - KolibriOS by the KolibriOS Project Team @ http://kolibrios.org/en/
 
-## Previews
-
+## Preview
 ![Bootloader](screenshots/boot286.png)
 ![Command Line](screenshots/cli286.png)
 ![Demo Appication](screenshots/demo286.png)
