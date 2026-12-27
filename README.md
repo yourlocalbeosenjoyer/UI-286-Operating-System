@@ -33,12 +33,18 @@ UI(286) has three example applications:
     - W, A, S, and D for keyboard controls
     - Space Bar to pause
     - C to change color of snake
+    - \[ and \] to slow down and speed up the snake respectively
+    - H or ? to get a menu explaining each keyboard control
     - Control + X to exit the game and go back to the CLI
 - `TEXT.286` is an incredibly basic text editor to display and type text.
+    - On loading, use the following keys:
+        - N - Create a new file
+        - O - Open a file (you will be prompted for a name)
+        - Q - Quit the text editor
     - Use the Enter key for a new line
     - Control + X exits the software
     - NOTE: This software is still in development; scrolling and saving functionality does NOT work right now!
-- `DEMO.286` is a basic piece of software that demonstrates the sound and graphics capabilities of UI(286).
+- `DEMO.286` is a basic piece of software that demonstrates the sound and graphics capabilities of the UI(286) CLI.
 
 ## The UI(286) Graphical User Interface
 This is still very much into development, but the UI(286) operating system has a very limited Graphical User Interface. There are two applications that are intended to demonstrate this:
@@ -52,10 +58,9 @@ This is still very much into development, but the UI(286) operating system has a
 - DESKTOP.286 is also still early in development; needs work on mouse support and window implementation.
 
 ## Official Website
-An official website now exists, albeit it is constantly being updated with new features! You can check it out at http://www.eddiescomputinglab.us/ui286, and should serve as your primary resource for UI(286) content.
+An official website now exists, albeit it is constantly being updated with new features! You can check it out at http://www.eddiescomputinglab.us/ui286, and should serve as the primary source for UI(286) content and news.
 
 ## Credits
-
 This project would have not been possible without the sound advice given by OSDev.org @ https://wiki.osdev.org/Expanded_Main_Page.
 
 For an in-depth guide as to how different computer components work, the book *The Indispensable PC Hardware Book* by Hans-Peter Messmer is an extremely helpful resource. The edition used in UI(286) development is the 1994 edition.
