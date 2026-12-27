@@ -40,17 +40,17 @@ void GoToMain() {
 unsigned char day = 0, month = 0, year = 0, hour = 0, minute = 0;
 
 // Helper function to update the clock (it must always keep track of time)
-void UpdateClock() {
+void UpdateClock(int force_update) {
 
-    // Temporarily use memory at 0x2160 (past the end of the data segment)
-    struct rtc_time* clock = (struct rtc_time*) mem(0x2260);
+    // Temporarily use memory at 0x2260 (past the end of the data segment)
+    struct rtc_time* clock = (struct rtc_time*) kern_mem(0x2260);
 
     // Get the clock value
     GetTime(clock);
 
     /* Print the time in the format hh:mm */
     // Get Hour
-    if (clock->hour != hour) {
+    if (clock->hour != hour || force_update) {
     	if (clock->hour < 10) {
     	    TM_PutUInt(0,73,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
     	    TM_PutUInt(clock->hour,74,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
@@ -60,10 +60,10 @@ void UpdateClock() {
 
     // Seperate with a colon (only draw when initialized)
     // Note: This is known by whether the day is 0, as there is no day 0
-    if (day == 0) TM_PutChar(':', 75, TM_HEIGHT-1, BG_GREEN | FG_WHITE);
+    if (day == 0 || force_update) TM_PutChar(':', 75, TM_HEIGHT-1, BG_GREEN | FG_WHITE);
 
     // Get Minute
-    if (clock->minute != minute) {
+    if (clock->minute != minute || force_update) {
 	if (clock->minute < 10) {
             TM_PutUInt(0,76,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
             TM_PutUInt(clock->minute,77,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
@@ -73,7 +73,7 @@ void UpdateClock() {
 
     /* Print the time in the format MM/DD */
     // Get Month
-    if (clock->month != month) {
+    if (clock->month != month || force_update) {
     	if (clock->month < 10) {
     	    TM_PutUInt(0,2,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
     	    TM_PutUInt(clock->month,3,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
@@ -82,10 +82,10 @@ void UpdateClock() {
     }
     
     // Similar logic to the colon for the time
-    if (day == 0) TM_PutChar('/', 4, TM_HEIGHT-1, BG_GREEN | FG_WHITE);
+    if (day == 0 || force_update) TM_PutChar('/', 4, TM_HEIGHT-1, BG_GREEN | FG_WHITE);
 
     // Get Day
-    if (clock->day != day) {
+    if (clock->day != day || force_update) {
     	if (clock->day < 10) {
     	    TM_PutUInt(0,5,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
     	    TM_PutUInt(clock->day,6,TM_HEIGHT-1, BG_GREEN | FG_WHITE);
@@ -152,51 +152,27 @@ void CallApp() {
     int i;
     unsigned short seg = PROGRAM_LOAD_SEGMENT;
     unsigned short off = PROGRAM_LOAD_OFFSET;
+    char __far* screen = (char __far*) 0xB8000000L;
+    char __far* backup = (char __far*) 0x00006C60L;
 
     // Create a function definition at that faraway address
     typedef void (__far * prog)(void);
     prog main = (prog) (void __far *) (((unsigned long)(seg) << 16) + (unsigned long)(off));
 
     // Create backup of video memory at 0x6C60
-    __asm {
-        mov ax, 0xB800
-        mov es, ax
-        mov di, 0x6C60
-        xor si, si
-    }
-    for (i = 0; i < TM_WIDTH*TM_HEIGHT*TM_BYTES_PER_PIXEL; i++) {
-        __asm {
-            mov al, [es:si]
-            mov [ds:di], al
-            inc si
-            inc di
-        }
-    }
+    for (i = 0; i < TM_WIDTH*TM_HEIGHT*TM_BYTES_PER_PIXEL; i++) backup[i] = screen[i];
 
     // Load program
     main();
 
     // Restore the data segment
     __asm {
-        mov ax, DATA_SEGMENT
+        mov ax, KERN_DATA_SEGMENT
         mov ds, ax
     }
 
     // Restore video memory from backup
-    __asm {
-        mov ax, 0xB800
-        mov es, ax
-        mov si, 0x6C60
-        xor di, di
-    }
-    for (i = 0; i < TM_WIDTH*TM_HEIGHT*TM_BYTES_PER_PIXEL; i++) {
-        __asm {
-            mov al, [ds:si]
-            mov [es:di], al
-            inc si
-            inc di
-        }
-    }
+    for (i = 0; i < TM_WIDTH*TM_HEIGHT*TM_BYTES_PER_PIXEL; i++) screen[i] = backup[i];
 
 }
 
@@ -256,22 +232,22 @@ void main286() {
     char* note = "UI(286) Command Shell v0.50";
     char* prompt = "286sh @ ";
     char* unknown = "ERROR: Could not recognize command!";
-    char* keybuff = (char*) mem(0x2270);
-    char* namebuff = (char*) mem(0x22D0);
-    short* memsize_loc = (short*) mem(0x22FD);
-    char* disk_descriptor_loc = (char*) mem(0x22FF);
+    char* keybuff = (char*) kern_mem(0x2270);
+    char* namebuff = (char*) kern_mem(0x22D0);
+    short* memsize_loc = (short*) kern_mem(0x22FD);
+    char* disk_descriptor_loc = (char*) kern_mem(0x22FF);
     char __far* proglocation = (char __far*) ((((unsigned long) PROGRAM_LOAD_SEGMENT) << 16) + PROGRAM_LOAD_OFFSET);
 
     // Temporary variables
-    struct FATEntry* ent;
+    struct FATEntry __far* ent;
     unsigned char x = 9, y = 5;
     short res, i, j, k;
     unsigned long sectors;
     char c;
 
     // Copy values from boot sector to the kernel data
-    *memsize_loc = *((unsigned short*) mem(0x7DFA));
-    *disk_descriptor_loc = *((unsigned char*) mem(0x7C15));
+    *memsize_loc = *((unsigned short*) kern_mem(0x7DFA));
+    *disk_descriptor_loc = *((unsigned char*) kern_mem(0x7C15));
 
     // Beep for a specified amount of times while increasing the frequency
     for (i = 0; i < 5; i++) {
@@ -287,7 +263,7 @@ void main286() {
     TM_PutStr(welcome, 1, 2, BG_TEAL | FG_WHITE);
     TM_PutStr(note, 1, 3, BG_TEAL | FG_BLUE);
     TM_PutStr(prompt, 1, 5, BG_TEAL | FG_WHITE);
-    UpdateClock();
+    UpdateClock(1);
     
     // Command line
     while (1) {
@@ -303,7 +279,7 @@ void main286() {
             c = 0;
             while (c == 0) {
                 c = GetChar();
-                UpdateClock();
+                UpdateClock(0);
                 TM_SetCursor(x, y);
             }        
 
@@ -348,6 +324,7 @@ void main286() {
             if (y >= TM_HEIGHT - 1) {
                 ScrollConsoleDown(BG_TEAL);
                 y = TM_HEIGHT - 2;
+		UpdateClock(1);
             }
 
             // Place prompt again
@@ -381,13 +358,14 @@ void main286() {
                     if (y >= TM_HEIGHT - 1) {
                         ScrollConsoleDown(BG_TEAL);
                         y = TM_HEIGHT - 2;
+			UpdateClock(1);
                     }
                     TM_PutStr("Disk failed to load, is it inserted?", 1, y, BG_TEAL | FG_RED);
                     break;
                 }
 
                 // Point the entry structure template to the first FAT entry
-                ent = (struct FATEntry*) mem(0x7C00);
+                ent = (struct FATEntry __far*) FAT_MEM_LOCATION;
 
                 // Loop through every entry
                 for (k = 0; k < MAX_ENTRIES && ent->name[0] != 0; k++, ent++) {
@@ -400,6 +378,7 @@ void main286() {
                     if (y >= TM_HEIGHT - 1) {
                         ScrollConsoleDown(BG_TEAL);
                         y = TM_HEIGHT - 2;
+			UpdateClock(1);
                     }
                     
                     // Print determination whether this is a file or a directory (located in attribute byte)
@@ -446,6 +425,7 @@ void main286() {
                     if (y >= TM_HEIGHT - 1) {
                         ScrollConsoleDown(BG_TEAL);
                         y = TM_HEIGHT - 2;
+			UpdateClock(1);
                     }
                     TM_PutStr("File was not provided!", 1, y, BG_TEAL | FG_RED);
                     break;
@@ -456,8 +436,8 @@ void main286() {
 
                 // Terminate string and create or delete the file depending on the command
                 namebuff[j] = 0;  
-                if (ChooseCommand(keybuff) == CREATE_FILE) res = CreateFile(namebuff, (struct FATEntry*) mem(0x7C00));              
-                else if (ChooseCommand(keybuff) == DELETE_FILE) res = DeleteFile(namebuff, (struct FATEntry*) mem(0x7C00));
+                if (ChooseCommand(keybuff) == CREATE_FILE) res = CreateFile(namebuff);              
+                else if (ChooseCommand(keybuff) == DELETE_FILE) res = DeleteFile(namebuff);
 
                 // Clear the name buffer
                 for (j = 0; j < 11; j++) namebuff[j] = 0;
@@ -467,6 +447,7 @@ void main286() {
                 if (y >= TM_HEIGHT - 1) {
                     ScrollConsoleDown(BG_TEAL);
                     y = TM_HEIGHT - 2;
+		    UpdateClock(1);
                 }                        
                         
                 // Print corresponding message
@@ -486,6 +467,7 @@ void main286() {
                 if (y >= TM_HEIGHT - 1) {
                     ScrollConsoleDown(BG_TEAL);
                     y = TM_HEIGHT - 2;
+		    UpdateClock(1);
                 }
 
                 // Print out the argument
@@ -501,7 +483,9 @@ void main286() {
                     while (y > TM_HEIGHT - 2) {
                         ScrollConsoleDown(BG_TEAL);
                         --y;
+			
                     }
+		    UpdateClock(1);
                 }
 
                 // Print help information
@@ -517,6 +501,7 @@ void main286() {
                         ScrollConsoleDown(BG_TEAL);
                         --y;
                     }
+		    UpdateClock(1);
                 }
 
                 // Print out the version information
@@ -536,6 +521,7 @@ void main286() {
                         if (y >= TM_HEIGHT - 1) {
                             ScrollConsoleDown(BG_TEAL);
                             y = TM_HEIGHT - 2;
+			    UpdateClock(1);
                         }
                         TM_PutStr("ERROR: Disk could not be read from.", 1, y, BG_TEAL | FG_RED);
 
@@ -546,6 +532,7 @@ void main286() {
                         if (y >= TM_HEIGHT - 1) {
                             ScrollConsoleDown(BG_TEAL);
                             y = TM_HEIGHT - 2;
+			    UpdateClock(1);
                         }
 
                         // Print out an unknown command
@@ -569,9 +556,10 @@ void main286() {
         if (y >= TM_HEIGHT - 1) {
             ScrollConsoleDown(BG_TEAL);
             y = TM_HEIGHT - 2;
+	    UpdateClock(1);
         }
 
-        UpdateClock();
+        UpdateClock(0);
 
         // Place prompt again
         TM_PutStr(prompt, 1, y, BG_TEAL | FG_WHITE);

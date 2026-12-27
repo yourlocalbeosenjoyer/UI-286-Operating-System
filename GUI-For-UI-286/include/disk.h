@@ -1,8 +1,15 @@
 #ifndef DISK_H
 #define DISK_H
-#define DATA_SEGMENT 0x480 // Data segment value 
-#define mem(x) (x - DATA_SEGMENT*16) // Apply data offset to get the location in relation to the data segment
-#define ptr(x) ((unsigned short)x + DATA_SEGMENT*16) // Convert pointer into a memory address as an integer
+#define GUI_DATA_SEGMENT 0x480 
+#define DATA_SEGMENT 0x0 // Data segment value for GUI applications (this value is still to be determined, do not use)
+
+// Macros to convert pointers and integers strictly for the GUI and desktop
+#define gui_mem(x) (x - GUI_DATA_SEGMENT*16) // Apply data offset to get the location in relation to the data segment
+#define gui_ptr(x) ((unsigned short)x + GUI_DATA_SEGMENT*16) // Convert pointer into a memory address as an integer
+
+// Helper macros to convert pointers and integers for GUI applications
+#define mem(x) (x - DATA_SEGMENT*16)
+#define ptr(x) ((unsigned short)x + DATA_SEGMENT*16)
 
 #if floppy == 360 // Define parameters for 5.25" 360 KB FDD
 

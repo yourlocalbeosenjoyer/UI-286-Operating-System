@@ -1,8 +1,16 @@
 #ifndef DISK_H
 #define DISK_H
-#define DATA_SEGMENT 0x1E0 // Data segment value 
-#define PROGRAM_LOAD_SEGMENT 0x230 // Data segment value for program loading
-#define PROGRAM_LOAD_OFFSET 0x0
+
+#define DATA_SEGMENT 0x0480 // Data segment value (to be used for applications)
+#define KERN_DATA_SEGMENT 0x01E0 // Data segment value (reserved for kernel)
+#define PROGRAM_LOAD_SEGMENT 0x0230 // Data segment value for program loading
+#define PROGRAM_LOAD_OFFSET 0x0 // Data offset value for program loading
+
+// Reserved macros to convert memory addresses and integers for the kernel
+#define kern_mem(x) (x - KERN_DATA_SEGMENT*16)
+#define kern_ptr(x) ((unsigned short)x + KERN_DATA_SEGMENT*16)
+
+// General macros to help convert memory addresses and addresses as integers (only works for near/default pointers
 #define mem(x) (x - DATA_SEGMENT*16) // Apply data offset to get the location in relation to the data segment
 #define ptr(x) ((unsigned short)x + DATA_SEGMENT*16) // Convert pointer into a memory address as an integer
 

@@ -34,7 +34,7 @@ void __far entrypoint() {
 
     // Set the data segment
     __asm {
-        mov ax, 0x0480
+        mov ax, GUI_DATA_SEGMENT
         mov ds, ax
     }
 

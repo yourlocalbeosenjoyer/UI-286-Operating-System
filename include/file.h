@@ -3,6 +3,11 @@
 #define FILE_H
 #include "disk.h"
 
+// Default location of the File Allocation Table (in UI(286) CLI it will always be in 0x7C00)
+#define FAT_MEM_SEGMENT 0x0
+#define FAT_MEM_OFFSET 0x7C00
+#define FAT_MEM_LOCATION ((FAT_MEM_SEGMENT*65536) | (FAT_MEM_OFFSET & 0xFFFF)) 
+
 // Template to easily read FAT12 filesystem entries
 struct FATEntry {
     char start;
@@ -23,9 +28,6 @@ struct FATEntry {
     unsigned long size;
 };
 
-// Function to find a file on the disk; 0 = no file, pointer to the file on the table if found
-struct FATEntry* FindFile(char* name, struct FATEntry* fileSource);
-
 // Functions to open, create, and delete files on the disk
 // 0 = Success
 // 1 = Disk read error (not working at the moment)
@@ -33,7 +35,7 @@ struct FATEntry* FindFile(char* name, struct FATEntry* fileSource);
 // 3 = Disk write error (Only works for creating and deleting)
 // 4 = Maximum entries in disk reached (only works for creating)
 short OpenFile(char* name, char __far* addr);
-short CreateFile(char* name, struct FATEntry* fileSource);
-short DeleteFile(char* name, struct FATEntry* fileSource);
+short CreateFile(char* name);
+short DeleteFile(char* name);
 
 #endif
